@@ -13,7 +13,7 @@ PostgreSQL with [Adminer](https://www.adminer.org/). For MySQL/MariaDB, see [inf
 ## Service URL
 
 - Database (PostgreSQL) `localhost:5432`
-- Web UI (Adminer) [http://localhost:8081](http://localhost:8081)
+- Web UI (Adminer) [http://localhost:8081/?pgsql=postgres](http://localhost:8081/?pgsql=postgres)
 
 Ports can be changed in `.env`; see Usage.
 
@@ -26,6 +26,14 @@ Defaults are for local use only.
 | root     | 123456   |
 
 In Adminer's login form, pick **PostgreSQL** as the system. The default is MySQL, and the failure it gives back is not the one you would expect.
+
+### Why `ADMINER_DEFAULT_DRIVER: pgsql` in `compose.yml` does not work?
+
+The official `adminer:latest` image only supports a limited set of environment variables (such as `ADMINER_DEFAULT_SERVER`, `ADMINER_DEFAULT_DB`, `ADMINER_DESIGN`, `ADMINER_PLUGINS`). It does **not** read `ADMINER_DEFAULT_DRIVER` to set the default database system — that variable is an extension found only in third-party Adminer images (e.g. `shyim/adminerevo`, `butopea/adminer`). In the official image, the system dropdown always defaults to MySQL/MariaDB, and adding `ADMINER_DEFAULT_DRIVER` to `compose.yml` silently has no effect.
+
+The reliable fix is to pass the driver in the URL: `http://localhost:8081/?pgsql=postgres`. This pre-selects **PostgreSQL** and fills in the server field. Alternatively, pick **PostgreSQL** manually from the dropdown.
+
+That said, I leave the `ADMINER_DEFAULT_DRIVER` there in case you might want to try out those alternative images.
 
 ## Usage
 
